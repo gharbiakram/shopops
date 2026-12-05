@@ -1,0 +1,37 @@
+cart:
+  app:
+    persistence:
+      provider: dynamodb
+      dynamodb:
+        tableName: shopops-carts
+  dynamodb:
+    create: false
+
+catalog:
+  app:
+    persistence:
+      provider: mysql
+  mysql:
+    create: true
+
+orders:
+  app:
+    persistence:
+      provider: postgres
+    messaging:
+      provider: rabbitmq
+  postgresql:
+    create: true
+  rabbitmq:
+    create: true
+
+checkout:
+  app:
+    persistence:
+      provider: redis
+  redis:
+    create: true
+
+ui:
+  service:
+    type: LoadBalancer
