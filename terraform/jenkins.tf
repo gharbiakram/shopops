@@ -27,6 +27,14 @@ resource "aws_security_group" "jenkins" {
     cidr_blocks = ["${var.my_ip}/32"]
   }
 
+  ingress {
+    description = "GitHub webhooks"
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = var.github_hook_cidrs
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -60,6 +68,11 @@ resource "aws_instance" "jenkins" {
     #!/bin/bash
     set -x
     exec > /var/log/user-data.log 2>&1
+
+    # keep /tmp on disk (tmpfs is under 1 GB and makes Jenkins take its node offline)
+    systemctl mask tmp.mount
+    umount /tmp || true
+    chmod 1777 /tmp
 
     # swap file (t3.small has only 2 GB RAM)
     dd if=/dev/zero of=/swapfile bs=1M count=2048
@@ -96,8 +109,20 @@ resource "aws_instance" "jenkins" {
   , "\r", "")
 
   tags = { Name = "shopops-jenkins" }
+
+  lifecycle {
+    ignore_changes = [user_data]
+  }
 }
 
 output "jenkins_url" {
   value = "http://${aws_instance.jenkins.public_ip}:8080"
 }
+
+
+variable "github_hook_cidrs" {
+  description = "GitHub webhook source ranges (from api.github.com/meta, hooks, IPv4 only)"
+  type        = list(string)
+  default     = ["9.234.106.48/28", "9.234.98.160/28", "9.234.98.176/28", "192.30.252.0/22", "185.199.108.0/22", "140.82.112.0/20", "143.55.64.0/20"]
+}
+
