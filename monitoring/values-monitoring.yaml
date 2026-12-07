@@ -1,0 +1,21 @@
+﻿grafana:
+  adminPassword: "ChangeMeInStep5!"
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 5Gi
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
